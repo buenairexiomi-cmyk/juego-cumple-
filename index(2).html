@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cozy Snoopy Game</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Georgia, serif;
+  background: linear-gradient(#cfe9d8,#fdfefe);
+}
+#game{
+  width:100vw;height:100vh;position:relative;overflow:hidden;
+}
+#background{position:absolute;inset:0;background:#dff3ea;}
+#house{
+  position:absolute;bottom:140px;left:50%;transform:translateX(-50%);
+  width:180px;height:120px;background:#c0392b;border-radius:12px;
+}
+#chest{
+  position:absolute;bottom:20px;right:20px;font-size:42px;cursor:pointer;
+  transition:transform .3s;
+}
+#chest.glow{transform:scale(1.15);}
+#dialogue{
+  position:absolute;bottom:20px;left:20px;right:90px;
+  background:rgba(255,255,255,.95);padding:16px;border-radius:14px;
+}
+button{
+  margin-top:12px;padding:8px 16px;border:none;border-radius:10px;
+  background:#f6c453;font-size:15px;
+}
+
+/* corazones */
+.heart{
+  position:absolute;font-size:32px;cursor:pointer;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+  100%{transform:translateY(0)}
+}
+
+/* estrella */
+.star{
+  position:absolute;font-size:38px;cursor:pointer;
+  animation:blink 1.5s infinite;
+}
+@keyframes blink{
+  0%,100%{opacity:1}50%{opacity:.4}
+}
+
+/* saltos */
+.jump{
+  position:absolute;bottom:160px;left:20px;font-size:36px;cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+<div id="game">
+  <div id="background"></div>
+  <div id="house"></div>
+  <div id="chest">🎁</div>
+  <div id="dialogue"></div>
+</div>
+
+<script>
+let day=0;
+let unlocked=[];
+const game=document.getElementById("game");
+const box=document.getElementById("dialogue");
+const chest=document.getElementById("chest");
+
+const dialogues=[
+ "Bienvenida 🌱 Tómate tu tiempo, aquí todo es tranquilo.",
+ "¿Te estás divirtiendo? Hoy escondí algo pequeño que brilla.",
+ "A veces avanzar es solo dar pequeños saltitos.",
+ "No todo es caos, algunas cosas solo buscan su lugar.",
+ "Gracias por llegar hasta aquí…"
+];
+
+const cards=[
+ "Al celebrar el primer cumpleaños contigo no significa que no pueda hacerte algo divertido a mi disposición..., me disculpo si esperabas más de mi pero prometo mejorar y darte algo más lindo la próxima vez, a pesar de aquello estuve pensando en que regalarte y espero te guste mucho... y que te diviertas.",
+  "¿Te estas divirtiendo? Espero si mi amor, quiero desearte un lindo día, el más esperado para mi niña que tanto le hace ilusión y que cumpla cada capricho que se le antoje por el simple hecho que es su cumpleaños...",
+  "Quisiera poder estar contigo, escucharte reír; no solo a través del teléfono...verte disfrutando sería muy lindo de presenciar.. ahí te darías cuenta de realmente solo te miró a vos...",
+  "Quisiera que no cambies como eres, la forma que vez el mundo y tampoco te mediques porque eso es lo atrapante en ti así como lo cuerdo, siga con sus metas donde no las abandones y creando más, que incluya también bañarte más seguido por favor...",
+  "A pesar de todo espero te guste y FELIZ CUMPLEAÑOS MI AMOR 💖que ya cumple 19 añitos, son 19 añitos de tanta maldad acumulada pero encantadora, deseándote lo mejor y esperado verte pronto pronto. Con amor Annette"
+];
+
+function showDialogue(text,next){
+  box.innerHTML=`<p>${text}</p><button>Continuar</button>`;
+  box.querySelector("button").onclick=next;
+}
+function showCard(text){
+  box.innerHTML=`<p>${text}</p><button>Guardar en el cofre 🎁</button>`;
+  box.querySelector("button").onclick=()=>{
+    unlocked.push(day+1);
+    chest.classList.add("glow");
+    setTimeout(()=>chest.classList.remove("glow"),700);
+    day++; startDay();
+  };
+}
+
+function startDay(){
+  if(day>=5) return;
+  showDialogue(dialogues[day], startGame);
+}
+
+function startGame(){
+  if(day===0) heartsGame();
+  else if(day===1) starGame();
+  else if(day===2) jumpGame();
+  else finishDay();
+}
+
+/* DÍA 1 – corazones */
+function heartsGame(){
+  let count=0;
+  for(let i=0;i<4;i++){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.textContent="❤️";
+    h.style.left=(20+Math.random()*60)+"%";
+    h.style.top=(30+Math.random()*30)+"%";
+    game.appendChild(h);
+    h.onclick=()=>{
+      h.remove(); count++;
+      if(count===4) finishDay();
+    };
+  }
+}
+
+/* DÍA 2 – estrella */
+function starGame(){
+  const s=document.createElement("div");
+  s.className="star"; s.textContent="⭐";
+  s.style.left="60%"; s.style.top="40%";
+  game.appendChild(s);
+  s.onclick=()=>{s.remove(); finishDay();}
+}
+
+/* DÍA 3 – saltitos */
+function jumpGame(){
+  const j=document.createElement("div");
+  j.className="jump"; j.textContent="🐾";
+  game.appendChild(j);
+  let pos=20;
+  j.onclick=()=>{
+    pos+=80; j.style.left=pos+"px";
+    if(pos>window.innerWidth-120){j.remove(); finishDay();}
+  };
+}
+
+function finishDay(){ showCard(cards[day]); }
+
+chest.onclick=()=>{
+  if(!unlocked.length) return;
+  box.innerHTML=`<p>Cartas desbloqueadas: ${unlocked.join(", ")}</p>
+  <button>Cerrar</button>`;
+  box.querySelector("button").onclick=()=>startDay();
+};
+
+startDay();
+</script>
+</body>
+</html>
